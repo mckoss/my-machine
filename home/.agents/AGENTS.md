@@ -170,6 +170,10 @@ tooling, and its environment's setup script installs this file as
    branch, "Automatically delete head branches" (see Cleanup), then Pages
    (Settings → Pages → Source → "GitHub Actions"). Don't hand them out one at
    a time as each step fails.
+  - My Pages sites are served from the custom domain:
+   `https://mckoss.com/<repo>/`, not `mckoss.github.io`. Use that address in
+   READMEs and to check a deploy; a cloud session can usually reach
+   mckoss.com but not github.io.
 - **Reusing the branch after its PR merged:** never reset the branch and
  force-push. The session's safety checks block force-pushes, and merging the
  old tip back in afterwards causes conflicts and duplicated content. Before
