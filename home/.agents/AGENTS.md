@@ -142,6 +142,34 @@ tooling, and its environment's setup script installs this file as
  worktree; the primary-checkout and worktree rules don't apply. Send every
  change through that branch and a PR, even a small one that would otherwise
  go straight to `main`.
+- **New or empty repositories:** in an empty repository the first branch
+ pushed becomes the default branch. Left alone, that is the session's `ccr-…`
+ branch, and everything keyed to the default branch (Pages, branch rules)
+ follows it. Prevent that:
+  - When I ask you to create a repository, give it a first commit on `main`:
+   `gh api user/repos -f name=<name> -F private=true -F auto_init=true`. A
+   cloud session can only create private repositories; if it should be public
+   (Pages on a free plan needs that), tell me to change it under Settings →
+   General → Danger Zone → Change visibility.
+  - If the repository has no branches yet (`git ls-remote --heads origin`
+   prints nothing), this file is my permission to push your first commit to
+   `main` (`git push origin HEAD:main`) before the session branch. Then carry
+   on with the session branch and PRs as usual.
+  - If the default branch is already something other than `main` or
+   `master`, push `main` from it and tell me to switch the default: Settings →
+   General → Default branch → the ⇄ (switch) button, not the pencil, which
+   renames the branch.
+  - Turn on Pages only once `main` is the default. Enabling Pages creates a
+   `github-pages` environment that accepts deploys only from the branch that
+   was the default at that moment, so a later deploy from `main` fails with
+   "not allowed to deploy to github-pages due to environment protection
+   rules". Fix: Settings → Environments → github-pages → Deployment branches
+   and tags → replace the old branch with `main`, then re-run the failed job.
+  - A cloud session can't change repository settings, so for a new repository
+   give me every setting it needs in one message, in this order: default
+   branch, "Automatically delete head branches" (see Cleanup), then Pages
+   (Settings → Pages → Source → "GitHub Actions"). Don't hand them out one at
+   a time as each step fails.
 - **Reusing the branch after its PR merged:** never reset the branch and
  force-push. The session's safety checks block force-pushes, and merging the
  old tip back in afterwards causes conflicts and duplicated content. Before
@@ -159,10 +187,15 @@ tooling, and its environment's setup script installs this file as
  squash-merge it yourself once local checks are green, as in "Branching and PR
  workflow". Don't wait for a separate "merge" prompt unless I asked to review
  first.
-- **GitHub tooling:** `gh` works only for search there. Use the GitHub MCP
- tools for PRs, merges, workflow runs and labels. When a step needs something
- those tools can't do (for example enabling head-branch deletion), tell me the
- exact setting to change instead of skipping it.
+- **GitHub tooling:** use `gh api` (REST). It handles PRs (open with
+ `-X POST repos/<o>/<r>/pulls`, squash-merge with
+ `-X PUT repos/<o>/<r>/pulls/<n>/merge -f merge_method=squash`), workflow
+ runs, job logs, check-run annotations (where a failed deploy says why) and
+ re-running failed jobs (`-X POST …/actions/runs/<id>/rerun-failed-jobs`).
+ GraphQL and porcelain such as `gh pr`, `gh issue` and `gh run` are refused,
+ and so are writes to repository settings, Pages and environments. Use the
+ GitHub MCP tools when they are connected. When a step needs something none of
+ these can do, tell me the exact setting to change instead of skipping it.
 - **Environment changes:** whenever I need to change the cloud environment's
  network access, give me the hosts as a fenced code block with one bare
  domain per line (no bullets, schemes, paths or notes), ready to paste into
