@@ -138,6 +138,13 @@ Claude Code on the web runs in a disposable cloud container that has its own
 tooling, and its environment's setup script installs this file as
 `~/.claude/CLAUDE.md`. Everything above still applies, with these exceptions:
 
+- **Wrong environment:** each repository has its own cloud environment (its
+ tools, allowed hosts, secrets and setup script). When a request is about a
+ repository this session wasn't started for, or needs another environment's
+ tools, hosts or secrets, don't attach that repository, install its tools or
+ rebuild its setup here. Name the environment that fits and suggest moving to
+ an existing session on it (or starting one there), then stop. Answering a
+ quick question from what's already at hand is fine.
 - **Branch:** work on the branch the session assigns, not in a sibling
  worktree; the primary-checkout and worktree rules don't apply. Send every
  change through that branch and a PR, even a small one that would otherwise
